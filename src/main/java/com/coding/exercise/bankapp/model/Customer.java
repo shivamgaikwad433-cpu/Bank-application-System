@@ -37,6 +37,12 @@ public class Customer {
     private String middleName;
     
     private Long customerNumber;
+
+    @Column(unique = true)
+    private String loginEmail;
+
+    @Column(length = 100)
+    private String passwordHash;
     
     private String status;
     

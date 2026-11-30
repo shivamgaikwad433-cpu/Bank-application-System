@@ -1,6 +1,7 @@
 package com.coding.exercise.bankapp.controller;
 
 import java.util.List;
+import java.security.Principal;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -14,6 +15,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.coding.exercise.bankapp.domain.CustomerDetails;
+import com.coding.exercise.bankapp.domain.AccountInformation;
+import com.coding.exercise.bankapp.domain.CustomerSignupRequest;
 import com.coding.exercise.bankapp.service.BankingServiceImpl;
 
 import io.swagger.annotations.Api;
@@ -51,6 +54,64 @@ public class CustomerController {
 		return bankingService.addCustomer(customer);
 	}
 
+	@PostMapping(path = "/signup")
+	@ApiOperation(value = "Register a new customer", notes = "Create a customer profile from the public registration page")
+	public ResponseEntity<Object> signUp(@RequestBody CustomerSignupRequest request) {
+		if (request == null || isBlank(request.getFirstName()) || isBlank(request.getLastName())
+				|| isBlank(request.getEmailId()) || isBlank(request.getHomePhone())) {
+			return ResponseEntity.badRequest().body("First name, last name, email, and phone are required.");
+		}
+		if (!request.getEmailId().matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) {
+			return ResponseEntity.badRequest().body("Enter a valid email address.");
+		}
+		if (request.getPassword() == null || request.getPassword().length() < 8) {
+			return ResponseEntity.badRequest().body("Choose a password with at least 8 characters.");
+		}
+
+		CustomerDetails customer = CustomerDetails.builder()
+				.firstName(request.getFirstName().trim())
+				.middleName(request.getMiddleName())
+				.lastName(request.getLastName().trim())
+				.status("ACTIVE")
+				.contactDetails(com.coding.exercise.bankapp.domain.ContactDetails.builder()
+						.emailId(request.getEmailId().trim())
+						.homePhone(request.getHomePhone().trim())
+						.workPhone("")
+						.build())
+				.customerAddress(com.coding.exercise.bankapp.domain.AddressDetails.builder()
+						.address1(request.getAddress1())
+						.address2(request.getAddress2())
+						.city(request.getCity())
+						.state(request.getState())
+						.zip(request.getZip())
+						.country(request.getCountry())
+						.build())
+				.build();
+		try {
+			return ResponseEntity.status(org.springframework.http.HttpStatus.CREATED)
+					.body(bankingService.registerNewCustomer(customer, request.getEmailId(), request.getPassword()));
+		} catch (IllegalArgumentException exception) {
+			return ResponseEntity.status(org.springframework.http.HttpStatus.CONFLICT).body(exception.getMessage());
+		}
+	}
+
+	@GetMapping(path = "/me")
+	@ApiOperation(value = "Get signed-in customer profile")
+	public ResponseEntity<CustomerDetails> getSignedInCustomer(Principal principal) {
+		Long accountNumber;
+		try {
+			accountNumber = Long.valueOf(principal.getName());
+		} catch (NumberFormatException exception) {
+			return ResponseEntity.noContent().build();
+		}
+		CustomerDetails customer = bankingService.findCustomerByAccountNumber(accountNumber);
+		return customer == null ? ResponseEntity.noContent().build() : ResponseEntity.ok(customer);
+	}
+
+	private boolean isBlank(String value) {
+		return value == null || value.trim().isEmpty();
+	}
+
 	@GetMapping(path = "/{customerNumber}")
 	@ApiOperation(value = "Get customer details", notes = "Get Customer details by customer number.")
 	@ApiResponses(value = {
@@ -61,6 +122,13 @@ public class CustomerController {
 	public CustomerDetails getCustomer(@PathVariable Long customerNumber) {
 
 		return bankingService.findByCustomerNumber(customerNumber);
+	}
+
+	@GetMapping(path = "/{customerNumber}/accounts")
+	@ApiOperation(value = "Get customer accounts", notes = "Find all accounts associated with a customer number")
+	public List<AccountInformation> getCustomerAccounts(
+			@PathVariable Long customerNumber) {
+		return bankingService.findAccountsByCustomerNumber(customerNumber);
 	}
 
 	@PutMapping(path = "/{customerNumber}")

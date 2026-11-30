@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102b2a">
+  <title>Harbor Bank | Secure banking</title>
+  <link rel="stylesheet" href="/bank-api/dashboard.css">
+  <link rel="stylesheet" href="/bank-api/dashboard-overrides.css">
+</head>
+<body>
+  <section class="login-screen" id="login-screen" aria-labelledby="login-title">
+    <div class="login-brand">
+      <a class="brand-lockup" href="#" aria-label="Harbor Bank home">
+        <span class="brand-mark"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4 5 11v3h30v-3L20 4Zm-11 12v12H6v4h28v-4h-3V16h-4v12h-5V16h-4v12h-5V16H9Zm-5 20h32v-4H4v4Z"/></svg></span>
+        <span><strong>Harbor</strong><small>PRIVATE BANKING</small></span>
+      </a>
+      <div class="login-copy">
+        <span class="eyebrow light">YOUR MONEY, IN GOOD HANDS</span>
+        <h1>Banking with<br><em>room to breathe.</em></h1>
+        <p>A considered space for your everyday banking. Sign in to see your accounts, activity and transfers.</p>
+        <div class="login-assurance"><span class="assurance-icon">✓</span><span><strong>Protected session</strong><small>Your access stays in this browser tab.</small></span></div>
+      </div>
+      <span class="login-foot">A simple banking experience for every day.</span>
+    </div>
+    <div class="login-panel">
+      <div class="login-panel-inner">
+        <span class="eyebrow">WELCOME BACK</span>
+        <h2 id="login-title">Sign in to Harbor</h2>
+        <p class="muted">Enter the account number shown after signup and the password you created.</p>
+        <form id="login-form" class="form-stack">
+          <label for="login-user">Account number</label>
+          <input id="login-user" name="username" type="text" autocomplete="username" required placeholder="10-digit account number">
+          <label for="login-password">Password</label>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" required placeholder="Enter password">
+          <button class="button button-primary button-wide" type="submit">Secure sign in <span aria-hidden="true">→</span></button>
+          <p class="form-message" id="login-message" role="alert"></p>
+        </form>
+        <div class="login-note"><span class="tiny-shield">◆</span><span>Use your 10-digit account number and the password you chose during signup.</span></div>
+        <p class="signup-prompt">New to Harbor? <a href="/bank-api/signup.html">Create a customer profile</a></p>
+      </div>
+    </div>
+  </section>
+
+  <div class="app-shell hidden" id="app-shell">
+    <aside class="sidebar">
+      <a class="brand-lockup sidebar-brand" href="#overview" aria-label="Harbor Bank home">
+        <span class="brand-mark"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4 5 11v3h30v-3L20 4Zm-11 12v12H6v4h28v-4h-3V16h-4v12h-5V16h-4v12h-5V16H9Zm-5 20h32v-4H4v4Z"/></svg></span>
+        <span><strong>Harbor</strong><small>PRIVATE BANKING</small></span>
+      </a>
+      <div class="sidebar-label">YOUR BANK</div>
+      <nav class="side-nav" aria-label="Main navigation">
+        <a class="nav-link active" href="#overview" data-view="overview"><span class="nav-icon">◫</span> Overview</a>
+        <a class="nav-link" href="#activity" data-view="activity"><span class="nav-icon">↻</span> Activity</a>
+        <a class="nav-link" href="#transfers" data-action="transfer"><span class="nav-icon">⇄</span> Transfers</a>
+        <a class="nav-link" href="#profile" data-view="profile"><span class="nav-icon">♙</span> Profile</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="support-card"><span class="support-dot"></span><div><strong>Here when you need us</strong><small>Secure banking workspace</small></div></div>
+        <button class="signout-button" id="signout-button"><span>↪</span> Sign out</button>
+        <div class="sidebar-version">HARBOR BANK <span>•</span> PRIVATE SESSION</div>
+      </div>
+    </aside>
+
+    <main class="main-content" id="main-content">
+      <header class="topbar">
+        <div class="breadcrumb"><span>Personal banking</span><b>/</b><strong id="breadcrumb-title">Overview</strong></div>
+        <div class="topbar-right">
+          <span class="secure-pill"><i></i> Secure session</span>
+          <button class="icon-button" id="refresh-button" aria-label="Refresh account data" title="Refresh account data">↻</button>
+          <button class="profile-chip" id="profile-button" aria-label="Open profile"><span class="avatar" id="top-avatar">HB</span><span class="profile-name" id="top-name">Harbor client</span><span class="chevron">⌄</span></button>
+        </div>
+      </header>
+
+      <div class="page-wrap">
+        <section class="welcome-row">
+          <div><span class="eyebrow" id="date-label">YOUR FINANCIAL HOME</span><h1>Good to see you, <span id="welcome-name">there</span><span class="wave">.</span></h1><p class="muted">Here’s a clear view of your money today.</p></div>
+          <label class="customer-picker"><span>CLIENT PROFILE</span><select id="customer-select" aria-label="Select customer profile"></select></label>
+        </section>
+
+        <section class="notice hidden" id="notice" role="status"></section>
+
+        <section class="hero-grid" id="overview-section">
+          <article class="balance-card">
+            <div class="balance-top"><span class="balance-label"><span class="balance-icon">◈</span> TOTAL ACCOUNT BALANCE</span><button class="balance-menu" aria-label="Account options">•••</button></div>
+            <div class="balance-amount" id="total-balance">₹0.00</div>
+            <div class="balance-caption">Across <strong id="account-count">0 accounts</strong> with Harbor</div>
+            <div class="balance-footer"><span><i class="live-dot"></i> BALANCES UPDATED JUST NOW</span><button class="balance-link" data-action="account">Add an account <span>↗</span></button></div>
+            <div class="balance-orbit orbit-one"></div><div class="balance-orbit orbit-two"></div>
+          </article>
+          <article class="side-card account-focus">
+            <div class="side-card-heading"><div><span class="eyebrow">YOUR PRIMARY ACCOUNT</span><h3 id="focus-account-name">Choose an account</h3></div><span class="account-type-mark">◈</span></div>
+            <div class="focus-balance" id="focus-balance">₹0.00</div>
+            <div class="account-number-line"><span id="focus-account-number">No account selected</span><span class="status-badge"><i></i> Active</span></div>
+            <div class="card-actions"><button class="button button-primary" data-action="transfer"><span>⇄</span> Transfer money</button><button class="button button-outline" data-action="account"><span>＋</span> New account</button></div>
+          </article>
+        </section>
+
+        <section class="metric-grid" aria-label="Account summary">
+          <article class="metric-card"><div class="metric-heading"><span class="metric-icon mint">◈</span><span class="metric-trend">YOUR ACCOUNTS</span></div><div class="metric-value" id="metric-accounts">0</div><div class="metric-foot">Active accounts</div></article>
+          <article class="metric-card"><div class="metric-heading"><span class="metric-icon lavender">↗</span><span class="metric-trend">MONEY IN</span></div><div class="metric-value" id="metric-in">₹0.00</div><div class="metric-foot">From recent activity</div></article>
+          <article class="metric-card"><div class="metric-heading"><span class="metric-icon peach">↘</span><span class="metric-trend">MONEY OUT</span></div><div class="metric-value" id="metric-out">₹0.00</div><div class="metric-foot">From recent activity</div></article>
+          <article class="metric-card"><div class="metric-heading"><span class="metric-icon blue">✓</span><span class="metric-trend">ACCOUNT STATUS</span></div><div class="metric-value metric-status" id="metric-status">Ready</div><div class="metric-foot">All services available</div></article>
+        </section>
+
+        <section class="content-grid">
+          <article class="panel activity-panel" id="activity-section">
+            <div class="panel-heading"><div><span class="eyebrow">YOUR MONEY, IN MOTION</span><h2>Recent activity</h2></div><button class="text-button" id="view-all-button">View all <span>→</span></button></div>
+            <div class="activity-table-wrap"><table class="activity-table"><thead><tr><th>TRANSACTION</th><th>DATE</th><th>ACCOUNT</th><th class="align-right">AMOUNT</th></tr></thead><tbody id="activity-body"><tr><td colspan="4" class="empty-state">Sign in and choose a customer profile to see activity.</td></tr></tbody></table></div>
+          </article>
+          <aside class="panel accounts-panel">
+            <div class="panel-heading"><div><span class="eyebrow">BUILT AROUND YOU</span><h2>Your accounts</h2></div><button class="small-add" data-action="account" aria-label="Add account">＋</button></div>
+            <div class="account-list" id="account-list"><div class="empty-account"><span class="empty-account-icon">◈</span><strong>No accounts to show yet</strong><small>Add an account to get started.</small></div></div>
+            <button class="accounts-footer" data-action="account">Open a new account <span>↗</span></button>
+          </aside>
+        </section>
+
+        <section class="security-strip"><span class="security-icon">⌑</span><div><strong>Your session is protected</strong><p>Account details are loaded securely for this session. Sign out when you’re finished on a shared device.</p></div><span class="security-status"><i></i> SESSION ACTIVE</span></section>
+        <footer class="page-footer"><span>© 2026 Harbor Bank</span><span>Banking made thoughtful <b>•</b> Secure session</span></footer>
+      </div>
+    </main>
+  </div>
+
+  <dialog class="modal" id="transfer-dialog" aria-labelledby="transfer-title">
+    <form method="dialog" class="modal-close-row"><button class="modal-close" aria-label="Close">×</button></form>
+    <div class="modal-icon transfer-icon">⇄</div><span class="eyebrow">MOVE MONEY</span><h2 id="transfer-title">Make a transfer</h2><p class="muted">Review the account details and amount before confirming.</p>
+    <form id="transfer-form" class="modal-form">
+      <label for="from-account">From account</label><select id="from-account" required></select>
+      <label for="to-account">To account</label><select id="to-account" required></select>
+      <label for="transfer-amount">Amount</label><div class="amount-input"><span>₹</span><input id="transfer-amount" type="number" min="0.01" step="0.01" placeholder="0.00" required></div>
+      <p class="form-message" id="transfer-message" role="alert"></p>
+      <button class="button button-primary button-wide" type="submit">Review and transfer <span>→</span></button>
+      <small class="modal-footnote">Transfers are recorded in your account activity.</small>
+    </form>
+  </dialog>
+
+  <dialog class="modal" id="account-dialog" aria-labelledby="account-title">
+    <form method="dialog" class="modal-close-row"><button class="modal-close" aria-label="Close">×</button></form>
+    <div class="modal-icon account-icon">◈</div><span class="eyebrow">GROW WITH HARBOR</span><h2 id="account-title">Open an account</h2><p class="muted">Choose an account number and opening details.</p>
+    <form id="account-form" class="modal-form two-column-form">
+      <label for="new-account-number">Account number</label><input id="new-account-number" inputmode="numeric" required placeholder="e.g. 10020456">
+      <label for="new-account-type">Account type</label><select id="new-account-type"><option value="SAVINGS">Savings</option><option value="CHECKING">Checking</option></select>
+      <label for="new-account-balance">Opening balance</label><div class="amount-input"><span>₹</span><input id="new-account-balance" type="number" min="0" step="0.01" value="0" required></div>
+      <label for="new-account-branch">Branch name</label><input id="new-account-branch" value="Harbor Central" required>
+      <p class="form-message form-span" id="account-message" role="alert"></p>
+      <button class="button button-primary button-wide form-span" type="submit">Create account <span>→</span></button>
+    </form>
+  </dialog>
+
+  <dialog class="modal" id="customer-dialog" aria-labelledby="customer-title">
+    <form method="dialog" class="modal-close-row"><button class="modal-close" aria-label="Close">×</button></form>
+    <div class="modal-icon account-icon">♙</div><span class="eyebrow">WELCOME TO HARBOR</span><h2 id="customer-title">Add a client profile</h2><p class="muted">Create a customer profile to start using the dashboard.</p>
+    <form id="customer-form" class="modal-form two-column-form">
+      <label for="new-first-name">First name</label><input id="new-first-name" required placeholder="First name">
+      <label for="new-last-name">Last name</label><input id="new-last-name" required placeholder="Last name">
+      <label for="new-customer-number">Customer number</label><input id="new-customer-number" inputmode="numeric" required placeholder="e.g. 10001">
+      <label for="new-customer-email">Email address</label><input id="new-customer-email" type="email" placeholder="name@example.com">
+      <p class="form-message form-span" id="customer-message" role="alert"></p>
+      <button class="button button-primary button-wide form-span" type="submit">Create profile <span>→</span></button>
+    </form>
+  </dialog>
+  <dialog class="modal" id="profile-dialog" aria-labelledby="profile-title">
+    <form method="dialog" class="modal-close-row"><button class="modal-close" aria-label="Close">×</button></form>
+    <div class="modal-icon account-icon">♙</div><span class="eyebrow">YOUR HARBOR PROFILE</span><h2 id="profile-title">Client details</h2>
+    <div class="profile-details" id="profile-details"></div>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="/bank-api/dashboard.js" defer></script>
+</body>
+</html>

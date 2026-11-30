@@ -30,6 +30,7 @@ public class Account {
 	@Column(name="ACCT_ID")
 	private UUID id;
 	
+	@Column(unique = true)
 	private Long accountNumber;
 	
 	@OneToOne(cascade=CascadeType.ALL)

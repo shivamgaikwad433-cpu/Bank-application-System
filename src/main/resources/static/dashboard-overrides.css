@@ -1,0 +1,42 @@
+.two-column-form {
+  display: flex;
+  flex-direction: column;
+}
+
+.profile-details {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  margin-top: 21px;
+}
+
+.profile-detail {
+  padding: 11px;
+  border: 1px solid #edf1ed;
+  border-radius: 8px;
+  background: #f6f8f6;
+}
+
+.profile-detail span {
+  display: block;
+  color: #92a098;
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: .8px;
+}
+
+.profile-detail strong {
+  display: block;
+  margin-top: 6px;
+  color: #344b42;
+  font-size: 10px;
+  overflow-wrap: anywhere;
+}
+
+.signup-prompt { margin: 18px 0 0; color: #7b8986; font-size: 11px; text-align: center; }
+.signup-prompt a { color: #356d53; font-weight: 700; }
+.signup-prompt a:hover { text-decoration: underline; }
+
+@media (max-width: 560px) {
+  .profile-details { grid-template-columns: 1fr; }
+}

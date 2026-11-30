@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102b2a">
+  <title>Become a Harbor customer</title>
+  <link rel="stylesheet" href="/bank-api/dashboard.css">
+  <link rel="stylesheet" href="/bank-api/dashboard-overrides.css">
+  <link rel="stylesheet" href="/bank-api/signup.css">
+</head>
+<body class="signup-page">
+  <header class="signup-topbar">
+    <a class="brand-lockup signup-brand" href="/bank-api/" aria-label="Harbor Bank home">
+      <span class="brand-mark"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4 5 11v3h30v-3L20 4Zm-11 12v12H6v4h28v-4h-3V16h-4v12h-5V16h-4v12h-5V16H9Zm-5 20h32v-4H4v4Z"/></svg></span>
+      <span><strong>Harbor</strong><small>PRIVATE BANKING</small></span>
+    </a>
+    <a class="back-signin" href="/bank-api/">Already a customer? <strong>Sign in <span>→</span></strong></a>
+  </header>
+
+  <main class="signup-layout">
+    <section class="signup-intro">
+      <span class="eyebrow light">A BETTER WAY TO BANK</span>
+      <h1>Make room for<br><em>what matters.</em></h1>
+      <p>Start your Harbor relationship with a few details. We’ll open a starter savings account and prepare your sign-in.</p>
+      <div class="signup-points">
+        <div><span>01</span><strong>Thoughtful banking</strong><small>Clear tools for everyday money.</small></div>
+        <div><span>02</span><strong>Your details, handled carefully</strong><small>Only the information needed to create your profile.</small></div>
+      </div>
+      <div class="intro-foot"><span class="tiny-shield">◆</span> Protected registration over your local banking connection</div>
+    </section>
+
+    <section class="signup-form-area">
+      <div class="signup-card" id="signup-card">
+        <div class="signup-card-head"><div><span class="eyebrow">NEW CUSTOMER</span><h2>Create your profile</h2><p class="muted">A few details to get you started.</p></div><span class="step-count">01 <i>/ 01</i></span></div>
+        <form id="signup-form" class="signup-form" novalidate>
+          <div class="form-section-title"><span class="section-number">1</span><strong>Personal details</strong></div>
+          <div class="signup-fields">
+            <label>First name<input name="firstName" autocomplete="given-name" required maxlength="60" placeholder="First name"></label>
+            <label>Middle name <span class="optional">OPTIONAL</span><input name="middleName" autocomplete="additional-name" maxlength="60" placeholder="Middle name"></label>
+            <label>Last name<input name="lastName" autocomplete="family-name" required maxlength="60" placeholder="Last name"></label>
+          </div>
+          <div class="form-section-title address-title"><span class="section-number">2</span><strong>How we can reach you</strong></div>
+          <div class="signup-fields">
+            <label>Email address<input name="emailId" type="email" autocomplete="email" required maxlength="120" placeholder="you@example.com"></label>
+            <label>Phone number<input name="homePhone" type="tel" autocomplete="tel" required maxlength="30" placeholder="Your contact number"></label>
+          </div>
+          <div class="form-section-title address-title"><span class="section-number">3</span><strong>Sign-in details</strong></div>
+          <div class="signup-fields">
+            <label>Password<input name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="72" placeholder="At least 8 characters"></label>
+            <label>Confirm password<input name="confirmPassword" type="password" autocomplete="new-password" required minlength="8" maxlength="72" placeholder="Re-enter your password"></label>
+          </div>
+          <div class="form-section-title address-title"><span class="section-number">4</span><strong>Home address <span class="optional">OPTIONAL</span></strong></div>
+          <div class="signup-fields">
+            <label class="field-wide">Street address<input name="address1" autocomplete="address-line1" maxlength="120" placeholder="Address line 1"></label>
+            <label class="field-wide">Address line 2 <span class="optional">OPTIONAL</span><input name="address2" autocomplete="address-line2" maxlength="120" placeholder="Apartment, suite, etc."></label>
+            <label>City<input name="city" autocomplete="address-level2" maxlength="80" placeholder="City"></label>
+            <label>State / region<input name="state" autocomplete="address-level1" maxlength="80" placeholder="State"></label>
+            <label>Postal code<input name="zip" autocomplete="postal-code" maxlength="20" placeholder="Postal code"></label>
+            <label>Country<input name="country" autocomplete="country-name" maxlength="80" placeholder="Country"></label>
+          </div>
+          <label class="consent-row"><input name="consent" type="checkbox" required><span>I confirm these details are accurate and agree to have a Harbor customer profile created.</span></label>
+          <p class="signup-message" id="signup-message" role="alert"></p>
+          <button class="button button-primary button-wide signup-submit" id="signup-submit" type="submit">Create my profile <span>→</span></button>
+          <p class="signup-disclaimer">Sign in with the account number shown after signup and the password you create here. Your password is stored securely.</p>
+        </form>
+      </div>
+
+      <section class="signup-success hidden" id="signup-success" aria-live="polite">
+        <span class="success-mark">✓</span><span class="eyebrow">REGISTRATION COMPLETE</span>
+        <h2>Welcome to Harbor.</h2><p class="muted">Your profile and starter savings account are ready. Use the account number and password you chose to sign in.</p>
+        <div class="customer-number-card"><span>YOUR ACCOUNT NUMBER</span><strong id="created-account-number">—</strong><small>Use this number with your password on the sign-in page.</small></div>
+        <p class="signup-customer-reference">Customer reference: <strong id="created-customer-number">—</strong></p>
+        <a class="button button-primary button-wide" href="/bank-api/">Return to sign in <span>→</span></a>
+      </section>
+    </section>
+  </main>
+  <footer class="signup-footer"><span>© 2026 Harbor Bank</span><span>Thoughtful banking <b>•</b> Secure registration</span></footer>
+  <script src="/bank-api/signup.js" defer></script>
+</body>
+</html>

@@ -4,8 +4,10 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
+import java.security.SecureRandom;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -13,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.coding.exercise.bankapp.domain.AccountInformation;
 import com.coding.exercise.bankapp.domain.CustomerDetails;
+import com.coding.exercise.bankapp.domain.CustomerRegistrationDetails;
 import com.coding.exercise.bankapp.domain.TransactionDetails;
 import com.coding.exercise.bankapp.domain.TransferDetails;
 import com.coding.exercise.bankapp.model.Account;
@@ -31,6 +34,8 @@ import com.coding.exercise.bankapp.service.helper.BankingServiceHelper;
 @Transactional
 public class BankingServiceImpl implements BankingService {
 
+	private static final SecureRandom CUSTOMER_NUMBER_RANDOM = new SecureRandom();
+
 	@Autowired
     private CustomerRepository customerRepository;
 	@Autowired
@@ -41,6 +46,8 @@ public class BankingServiceImpl implements BankingService {
     private CustomerAccountXRefRepository custAccXRefRepository;
     @Autowired
     private BankingServiceHelper bankingServiceHelper;
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
     public BankingServiceImpl(CustomerRepository repository) {
         this.customerRepository=repository;
@@ -73,6 +80,93 @@ public class BankingServiceImpl implements BankingService {
 		customerRepository.save(customer);
 		
 		return ResponseEntity.status(HttpStatus.CREATED).body("New Customer created successfully.");
+	}
+
+	public CustomerDetails registerNewCustomer(CustomerDetails customerDetails) {
+		Long customerNumber;
+		int attempts = 0;
+		do {
+			customerNumber = 10000000L + CUSTOMER_NUMBER_RANDOM.nextInt(90000000);
+			attempts++;
+		} while (customerRepository.findByCustomerNumber(customerNumber).isPresent() && attempts < 20);
+		if (customerRepository.findByCustomerNumber(customerNumber).isPresent()) {
+			throw new IllegalStateException("Could not allocate a customer number. Please try again.");
+		}
+		customerDetails.setCustomerNumber(customerNumber);
+		customerDetails.setStatus("ACTIVE");
+		Customer customer = bankingServiceHelper.convertToCustomerEntity(customerDetails);
+		customer.setCreateDateTime(new Date());
+		return bankingServiceHelper.convertToCustomerDomain(customerRepository.save(customer));
+	}
+
+	public CustomerRegistrationDetails registerNewCustomer(CustomerDetails customerDetails, String loginEmail, String rawPassword) {
+		String normalizedEmail = loginEmail.trim().toLowerCase(java.util.Locale.ROOT);
+		if (customerRepository.findByLoginEmailIgnoreCase(normalizedEmail).isPresent()) {
+			throw new IllegalArgumentException("An account with this email address already exists.");
+		}
+		Long customerNumber;
+		int attempts = 0;
+		do {
+			customerNumber = 10000000L + CUSTOMER_NUMBER_RANDOM.nextInt(90000000);
+			attempts++;
+		} while (customerRepository.findByCustomerNumber(customerNumber).isPresent() && attempts < 20);
+		if (customerRepository.findByCustomerNumber(customerNumber).isPresent()) {
+			throw new IllegalStateException("Could not allocate a customer number. Please try again.");
+		}
+		customerDetails.setCustomerNumber(customerNumber);
+		customerDetails.setStatus("ACTIVE");
+		Customer customer = bankingServiceHelper.convertToCustomerEntity(customerDetails);
+		customer.setLoginEmail(normalizedEmail);
+		customer.setPasswordHash(passwordEncoder.encode(rawPassword));
+		customer.setCreateDateTime(new Date());
+		customerRepository.save(customer);
+
+		Long accountNumber;
+		attempts = 0;
+		do {
+			accountNumber = 1000000000L + CUSTOMER_NUMBER_RANDOM.nextInt(900000000);
+			attempts++;
+		} while (accountRepository.findByAccountNumber(accountNumber).isPresent() && attempts < 20);
+		if (accountRepository.findByAccountNumber(accountNumber).isPresent()) {
+			throw new IllegalStateException("Could not allocate an account number. Please try again.");
+		}
+		AccountInformation newAccount = AccountInformation.builder()
+				.accountNumber(accountNumber)
+				.accountType("SAVINGS")
+				.accountStatus("ACTIVE")
+				.accountBalance(0.0)
+				.bankInformation(com.coding.exercise.bankapp.domain.BankInformation.builder()
+						.branchName("Harbor Digital Branch")
+						.branchCode(1001)
+						.routingNumber(100100)
+						.branchAddress(com.coding.exercise.bankapp.domain.AddressDetails.builder()
+								.address1("Harbor Digital Branch")
+								.city("Mumbai")
+								.state("Maharashtra")
+								.zip("400001")
+								.country("India")
+								.build())
+						.build())
+				.build();
+		accountRepository.save(bankingServiceHelper.convertToAccountEntity(newAccount));
+		custAccXRefRepository.save(CustomerAccountXRef.builder()
+				.accountNumber(accountNumber)
+				.customerNumber(customer.getCustomerNumber())
+				.build());
+		return CustomerRegistrationDetails.builder()
+				.customerNumber(customer.getCustomerNumber())
+				.accountNumber(accountNumber)
+				.build();
+	}
+
+	public CustomerDetails findCustomerByAccountNumber(Long accountNumber) {
+		List<CustomerAccountXRef> links = custAccXRefRepository.findByAccountNumber(accountNumber);
+		if (links.isEmpty()) {
+			return null;
+		}
+		return customerRepository.findByCustomerNumber(links.get(0).getCustomerNumber())
+				.map(bankingServiceHelper::convertToCustomerDomain)
+				.orElse(null);
 	}
 
 	/**
@@ -182,6 +276,19 @@ public class BankingServiceImpl implements BankingService {
 			return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Account Number " + accountNumber + " not found.");
 		}
 		
+	}
+
+	public List<AccountInformation> findAccountsByCustomerNumber(Long customerNumber) {
+		List<AccountInformation> accounts = new ArrayList<>();
+		if (!customerRepository.findByCustomerNumber(customerNumber).isPresent()) {
+			return accounts;
+		}
+
+		custAccXRefRepository.findByCustomerNumber(customerNumber).forEach(reference -> {
+			accountRepository.findByAccountNumber(reference.getAccountNumber()).ifPresent(account ->
+					accounts.add(bankingServiceHelper.convertToAccountDomain(account)));
+		});
+		return accounts;
 	}
 
 	/**
